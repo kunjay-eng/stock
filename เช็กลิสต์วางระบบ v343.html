@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เช็กลิสต์วางระบบ v343</title>
+<meta name="claude:search" content="เช็กลิสต์ติ๊กทีละข้อสำหรับวางโค้ดระบบจัดการหุ้น v343 บน Apps Script ครอบคลุมการย้ายเป็นสคริปต์แยก การตั้ง trigger การ Deploy การทดสอบ Backup และการตรวจคิวอุ่นข้อมูล มีแถบความคืบหน้าและจำสถานะที่ติ๊กไว้ในเครื่อง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14212e;--mut:#5d6b79;--line:#d5dde6;--acc:#0b6e8a;--accbg:#dff1f6;--ok:#1f7a4d;--code:#e7edf3;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a24;--card:#162533;--ink:#e6eef5;--mut:#93a4b4;--line:#27394a;--acc:#4cc2e0;--accbg:#12384a;--ok:#5fd394;--code:#20374a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a24;--card:#162533;--ink:#e6eef5;--mut:#93a4b4;--line:#27394a;--acc:#4cc2e0;--accbg:#12384a;--ok:#5fd394;--code:#20374a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 88px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top h1{margin:0;font-size:18px;font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cnt{font-weight:600;color:var(--acc);white-space:nowrap}
+.bar{height:8px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px 40px}
+.note{font-size:14px;color:var(--mut);margin:4px 4px 14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
+summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;min-height:52px}
+summary::-webkit-details-marker{display:none}
+summary small{font-weight:400;color:var(--mut);display:block;font-size:13px}
+.badge{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--accbg);color:var(--acc);white-space:nowrap}
+.badge.done{background:var(--ok);color:var(--card)}
+ul{list-style:none;margin:0;padding:0 6px 8px}
+li label{display:flex;gap:12px;padding:10px 8px;border-top:1px solid var(--line);cursor:pointer;align-items:flex-start}
+li input{appearance:none;flex:none;width:26px;height:26px;margin-top:1px;border:2px solid var(--mut);border-radius:7px;background:transparent;display:grid;place-content:center;cursor:pointer}
+li input:checked{background:var(--ok);border-color:var(--ok)}
+li input:checked::after{content:"✓";color:var(--card);font-size:17px;line-height:1;font-weight:600}
+li input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+li .t{flex:1;min-width:0;overflow-wrap:anywhere}
+li input:checked+.t{color:var(--mut);text-decoration:line-through}
+li .h{display:block;font-size:13px;color:var(--mut);text-decoration:none}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font:500 .88em ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.reset{display:block;margin:18px auto 0;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mut);font:inherit;font-size:14px;cursor:pointer}
+.reset.arm{border-color:#c0392b;color:#c0392b}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row"><h1>เช็กลิสต์วางระบบ v343</h1><span class="cnt" id="cnt">0/0</span></div>
+  <div class="bar"><i id="fill"></i></div>
+</div>
+<div class="wrap">
+  <p class="note">ถ้ายังใช้สคริปต์ผูกชีตเดิม ข้ามหมวด 2 และ 3 ได้ ระบบทำงานแบบเดิม ติ๊กแล้วระบบจำไว้ในเครื่องนี้ ปิดหน้าไปเปิดใหม่ได้</p>
+  <div id="list"></div>
+  <button class="reset" id="reset" type="button">ล้างเครื่องหมายทั้งหมด</button>
+</div>
+<script>
+var DATA=[
+{id:"a",t:"1 · วางโค้ด",s:"ทำกับทั้ง 2 โปรเจกต์",i:[
+ ["แตกไฟล์ `stock_management-main-v343.zip`"],
+ ["โปรเจกต์ Portfolio: ลบไฟล์เก่าให้หมดก่อน","กันชื่อเดิมคู่ชื่อใหม่ จะเกิด SyntaxError"],
+ ["วางไฟล์จากโฟลเดอร์ `Portfolio/` ทั้งหมด"],
+ ["โปรเจกต์ StockPrice: ลบของเก่า แล้ววางโฟลเดอร์ `StockPrice/` ทั้งหมด"],
+ ["เปิด Editor ตรวจว่าไม่มีไฟล์ชื่อ `webapp_NN_` หรือ `js_` เหลือ"]]},
+{id:"b",t:"2 · ย้ายเป็นสคริปต์แยก",s:"v341–v342 · ทำครั้งเดียว",i:[
+ ["สร้างโปรเจกต์ standalone 2 โปรเจกต์ที่ script.google.com (Portfolio · StockPrice)"],
+ ["โปรเจกต์เดิม: รัน `exportScriptPropertiesWithSecrets()` แล้วคัดลอก JSON"],
+ ["โปรเจกต์ใหม่: รัน `restoreScriptProperties(json)`"],
+ ["วาง `tools/gas_manual/setup_property_service.gs` แล้วแก้ค่า `PASTE_*`"],
+ ["Portfolio: รัน `setupFileIdProperties()`"],
+ ["StockPrice: รัน `setupScriptPropertiesPrice()`"],
+ ["ตรวจ Script Properties ว่า `PRICE_SCRIPT_ID` มีค่า"],
+ ["รัน `checkFileIdProperties()` ทั้ง 2 โปรเจกต์ ต้องเห็น ✅ ครบ"],
+ ["ลบไฟล์ `setup_property_service.gs` ทิ้ง"]]},
+{id:"c",t:"3 · Trigger",s:"trigger ไม่ย้ายตามโค้ด",i:[
+ ["Portfolio: รัน `setupAllTriggersFromConfig()`"],
+ ["StockPrice: รัน `setupDailyTrigger()` และ `setupCleanTrigger()`"],
+ ["ลบ trigger ในโปรเจกต์ผูกชีตเดิม","ไม่งั้นงานรันซ้ำ 2 ที่"],
+ ["ตั้งค่า › จัดการ Trigger: งานรายชั่วโมงขึ้น “(นาทีที่ N)”"]]},
+{id:"d",t:"4 · Deploy",s:"URL เปลี่ยนเมื่อย้ายโปรเจกต์",i:[
+ ["Deploy เว็บแอปจากโปรเจกต์ Portfolio"],
+ ["อนุญาตสิทธิ์ Drive และ Sheets"],
+ ["เปิด URL ใหม่ ทุกหน้าโหลดได้"]]},
+{id:"e",t:"5 · Backup",s:"อัตโนมัติทุกวัน 04:05",i:[
+ ["รัน `testBackupNow()`"],
+ ["เห็นไฟล์สำรองครบ 4 ไฟล์ในโฟลเดอร์เดียว","ข้อมูลพอร์ต · สคริปต์พอร์ต · ข้อมูลราคา · สคริปต์ราคา"],
+ ["ถ้าไฟล์สคริปต์ขึ้น error: ดูประวัติ Backup","ข้อมูลอีก 2 ไฟล์ยังสำรองปกติ"],
+ ["วันถัดไป: ตรวจว่ามีไฟล์สำรองชุดใหม่หลัง 04:05"]]},
+{id:"f",t:"6 · ทดสอบการทำงาน",s:"ยังไม่เคยรันบน Apps Script จริง",i:[
+ ["รัน `testUpdateWatchlistPricesAuto()` ดูคอลัมน์ I/J และ ErrorLog"],
+ ["กดคำสั่งที่ส่ง LINE 1 ตัว ต้องเด้งปกติ"],
+ ["ลองคำสั่งบอท LINE ที่ใช้ประจำ ต้องไม่ขึ้น “x is not defined”"],
+ ["รัน `dispatchDryRun()` นอกเวลาตลาด เห็น “⏸️ ข้ามเพราะตลาดปิด”"],
+ ["กดปุ่ม “เริ่มเก็บข้อมูลตอนนี้” ทั้ง 2 หน้า ต้องได้จุดข้อมูลใหม่ในชีต"],
+ ["รัน `pbReport` เห็น include ครบ 54 ไฟล์"],
+ ["Holdings: การ์ดที่โน้ตมี `\" ' < &` แล้วกด ✏️ แก้ไข"],
+ ["เปิด Dashboard · Summary · Analyze ต้องไม่ว่าง"],
+ ["ตั้งค่า › กองทุน · Watchlist เพิ่มหุ้น · Secret Notes · Fee Report"],
+ ["การ์ด 💪 RS ในหน้าหุ้นต้องไม่ error"]]},
+{id:"g",t:"7 · ตรวจคิวอุ่น v343",s:"เปิดแอปด้วย ?perf=1",i:[
+ ["เปิดแอปต่อท้าย `?perf=1` แล้วรอหน้านิ่ง"],
+ ["กดปุ่ม ⏱ › “คิวอุ่น” เห็น `ph1:nqPrefetch@…` เรียงต่อกัน"],
+ ["`done` ของ `ixPrefetch` ไม่ขึ้น `(watchdog)`"],
+ ["เวลา “นิ่ง” ไม่ช้ากว่า v297 (38.9 วิ)"],
+ ["เปิดเมนู ♟️ · 👁️ · 📈 · 🔮 ครั้งแรก เห็นข้อมูลทันที"]]},
+{id:"h",t:"8 · ปิดงาน",s:"ทำหลังใช้งานปกติสักพัก",i:[
+ ["ใช้งานจริงสักพัก ไม่มีงานรันซ้ำและไม่มี error"],
+ ["ลบสคริปต์ที่ผูกชีตเดิม"]]}
+];
+var KEY="deploy_v343_checks",st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){st={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function fmt(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/`([^`]+)`/g,"<code>$1</code>");}
+var list=document.getElementById("list"),total=0;
+DATA.forEach(function(g){
+  var d=document.createElement("details");d.open=true;d.id="g-"+g.id;
+  var h='<summary><span>'+g.t+'<small>'+g.s+'</small></span><span class="badge" id="b-'+g.id+'"></span></summary><ul>';
+  g.i.forEach(function(it,n){total++;var k=g.id+n;
+    h+='<li><label><input type="checkbox" data-k="'+k+'" data-g="'+g.id+'"'+(st[k]?' checked':'')+'><span class="t">'+fmt(it[0])+(it[1]?'<span class="h">'+fmt(it[1])+'</span>':'')+'</span></label></li>';});
+  d.innerHTML=h+'</ul>';list.appendChild(d);
+});
+function paint(){
+  var done=0;
+  DATA.forEach(function(g){var c=0;g.i.forEach(function(_,n){if(st[g.id+n])c++;});done+=c;
+    var b=document.getElementById("b-"+g.id);b.textContent=c+"/"+g.i.length;b.className="badge"+(c===g.i.length?" done":"");});
+  document.getElementById("cnt").textContent=done+"/"+total;
+  document.getElementById("fill").style.width=(total?done/total*100:0)+"%";
+}
+list.addEventListener("change",function(e){var k=e.target.getAttribute("data-k");if(!k)return;
+  if(e.target.checked)st[k]=1;else delete st[k];save();paint();});
+var rb=document.getElementById("reset"),armT;
+rb.addEventListener("click",function(){
+  if(!rb.classList.contains("arm")){rb.classList.add("arm");rb.textContent="แตะอีกครั้งเพื่อล้างทั้งหมด";armT=setTimeout(function(){rb.classList.remove("arm");rb.textContent="ล้างเครื่องหมายทั้งหมด";},4000);return;}
+  clearTimeout(armT);st={};save();document.querySelectorAll("input[data-k]").forEach(function(i){i.checked=false;});
+  rb.classList.remove("arm");rb.textContent="ล้างเครื่องหมายทั้งหมด";paint();});
+paint();
+</script>
+</body>
+</html>
